@@ -24,6 +24,8 @@ set(PROJECT_SOURCES
   src/mainwindow/mainwindow.cc
   src/mainwindow/mainwindow.h
   src/mainwindow/mainwindow.ui
+  src/utils/log/log.h
+  src/utils/log/log.cc
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

@@ -23,6 +23,8 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+namespace flake {
+namespace frontend {
 class MainWindow : public QMainWindow {
   Q_OBJECT
 
@@ -33,5 +35,8 @@ class MainWindow : public QMainWindow {
  private:
   Ui::MainWindow* ui_;
 };
+
+}  // namespace frontend
+}  // namespace flake
 
 #endif  // SRC_MAINWINDOW_MAINWINDOW_H_

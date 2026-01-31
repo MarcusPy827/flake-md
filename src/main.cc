@@ -3,6 +3,7 @@
 #include <QTranslator>
 
 #include "src/mainwindow/mainwindow.h"
+#include "src/utils/log/log.h"
 
 int main(int argc, char* argv[]) {
   QApplication a(argc, argv);
@@ -16,8 +17,8 @@ int main(int argc, char* argv[]) {
       break;
     }
   }
-  
-  MainWindow w;
+
+  flake::frontend::MainWindow w;
   w.show();
   return a.exec();
 }
