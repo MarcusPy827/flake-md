@@ -12,14 +12,25 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets LinguistTools)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets LinguistTools)
 
+add_subdirectory(vendor/abseil-cpp)
+add_subdirectory(./cmake/material-color-utils/)
+
 set(TS_FILES 
   locales/flake-md_zh_CN.ts
+)
+
+set(PALETTE_UTILS_SOURCES
+  vendor/material-color-utilities/cpp/palettes/core.h
+  vendor/material-color-utilities/cpp/palettes/tones.h
+  vendor/material-color-utilities/cpp/cam/hct.h
+  vendor/material-color-utilities/cpp/utils/utils.h
 )
 
 include_directories(${PROJECT_SOURCE_DIR})
 
 set(PROJECT_SOURCES
   ${TS_FILES}
+  ${PALETTE_UTILS_SOURCES}
   src/main.cc
   src/mainwindow/mainwindow.cc
   src/mainwindow/mainwindow.h
@@ -51,7 +62,20 @@ else()
   qt5_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
 endif()
 
-target_link_libraries(flake-md PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(flake-md 
+  PRIVATE Qt${QT_VERSION_MAJOR}::Widgets 
+   absl::strings
+    
+    # 容器支持 (修复 container_internal 报错)
+    absl::flat_hash_map
+    
+    # 基础日志支持 (修复 raw_log_internal 报错)
+    absl::raw_logging_internal
+    
+    # 其他常用 (根据之前的报错可能还需要 optional)
+    absl::optional
+  MaterialColorUtils
+)
 
 if(${QT_VERSION} VERSION_LESS 6.1.0)
   set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.flake-md)

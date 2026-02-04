@@ -20,7 +20,10 @@ namespace frontend {
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   this->setWindowTitle(tr("Flake Markdown Editor"));
-  utils::ColorPaletteWrapper::GetSystemHighlightColor();
+  QString highlight_color = utils::ColorPaletteWrapper::
+    GetSystemHighlightColor().name();
+  material_color_utilities::CorePalettes palettes =
+    utils::ColorPaletteWrapper::GenPalette(highlight_color);
 }
 
 }  // namespace frontend
