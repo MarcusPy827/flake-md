@@ -13,12 +13,14 @@
  */
 
 #include "src/mainwindow/mainwindow.h"
+#include "src/utils/color_palette_wrapper/color_palette_wrapper.h"
 
 namespace flake {
 namespace frontend {
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   this->setWindowTitle(tr("Flake Markdown Editor"));
+  utils::ColorPaletteWrapper::GetSystemHighlightColor();
 }
 
 }  // namespace frontend

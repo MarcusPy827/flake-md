@@ -25,6 +25,8 @@ set(PROJECT_SOURCES
   src/mainwindow/mainwindow.h
   src/utils/log/log.h
   src/utils/log/log.cc
+  src/utils/color_palette_wrapper/color_palette_wrapper.h
+  src/utils/color_palette_wrapper/color_palette_wrapper.cc
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
