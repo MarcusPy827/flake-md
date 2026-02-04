@@ -17,14 +17,12 @@ set(TS_FILES
 )
 
 include_directories(${PROJECT_SOURCE_DIR})
-add_subdirectory(vendor/vtextedit)
 
 set(PROJECT_SOURCES
   ${TS_FILES}
   src/main.cc
   src/mainwindow/mainwindow.cc
   src/mainwindow/mainwindow.h
-  src/mainwindow/mainwindow.ui
   src/utils/log/log.h
   src/utils/log/log.cc
 )
@@ -51,7 +49,7 @@ else()
   qt5_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
 endif()
 
-target_link_libraries(flake-md PRIVATE Qt${QT_VERSION_MAJOR}::Widgets VTextEdit)
+target_link_libraries(flake-md PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
 
 if(${QT_VERSION} VERSION_LESS 6.1.0)
   set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.flake-md)

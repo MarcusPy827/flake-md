@@ -17,12 +17,6 @@
 
 #include <QMainWindow>
 
-QT_BEGIN_NAMESPACE
-namespace Ui {
-class MainWindow;
-}
-QT_END_NAMESPACE
-
 namespace flake {
 namespace frontend {
 class MainWindow : public QMainWindow {
@@ -30,10 +24,10 @@ class MainWindow : public QMainWindow {
 
  public:
   explicit MainWindow(QWidget* parent = nullptr);
-  ~MainWindow();
+  ~MainWindow() = default;
 
  private:
-  Ui::MainWindow* ui_;
+  
 };
 
 }  // namespace frontend

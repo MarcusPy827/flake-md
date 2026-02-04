@@ -13,18 +13,12 @@
  */
 
 #include "src/mainwindow/mainwindow.h"
-#include "src/mainwindow/ui_mainwindow.h"
 
 namespace flake {
 namespace frontend {
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui_(new
-    Ui::MainWindow) {
-  ui_->setupUi(this);
-}
-
-MainWindow::~MainWindow() {
-  delete ui_;
+MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
+  this->setWindowTitle(tr("Flake Markdown Editor"));
 }
 
 }  // namespace frontend
