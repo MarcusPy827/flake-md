@@ -13,7 +13,8 @@ find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets LinguistTools)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets LinguistTools)
 
 add_subdirectory(vendor/abseil-cpp)
-add_subdirectory(./cmake/material-color-utils/)
+add_subdirectory(vendor/gtest)
+add_subdirectory(cmake/material-color-utils)
 
 set(TS_FILES 
   locales/flake-md_zh_CN.ts
@@ -64,16 +65,11 @@ endif()
 
 target_link_libraries(flake-md 
   PRIVATE Qt${QT_VERSION_MAJOR}::Widgets 
-   absl::strings
-    
-    # 容器支持 (修复 container_internal 报错)
-    absl::flat_hash_map
-    
-    # 基础日志支持 (修复 raw_log_internal 报错)
-    absl::raw_logging_internal
-    
-    # 其他常用 (根据之前的报错可能还需要 optional)
-    absl::optional
+  absl::strings
+  absl::flat_hash_map
+  absl::raw_logging_internal
+  absl::optional
+  GTest::gtest_main
   MaterialColorUtils
 )
 
