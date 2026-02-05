@@ -29,16 +29,20 @@ set(PALETTE_UTILS_SOURCES
 
 include_directories(${PROJECT_SOURCE_DIR})
 
-set(PROJECT_SOURCES
+set(COMMON_SOURCES
   ${TS_FILES}
   ${PALETTE_UTILS_SOURCES}
-  src/main.cc
   src/mainwindow/mainwindow.cc
   src/mainwindow/mainwindow.h
   src/utils/log/log.h
   src/utils/log/log.cc
   src/utils/color_palette_wrapper/color_palette_wrapper.h
   src/utils/color_palette_wrapper/color_palette_wrapper.cc
+)
+
+set(PROJECT_SOURCES
+  ${COMMON_SOURCES}
+  src/main.cc
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -95,4 +99,22 @@ install(TARGETS
 
 if(QT_VERSION_MAJOR EQUAL 6)
   qt_finalize_executable(flake-md)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(flake_md_test
+    ${COMMON_SOURCES}
+    src/utils/color_palette_wrapper/color_palette_wrapper_test.cc
+  )
+  target_link_libraries(flake_md_test PRIVATE
+    Qt${QT_VERSION_MAJOR}::Widgets 
+    absl::base
+    absl::log
+    GTest::gtest_main
+    MaterialColorUtils
+  )
+
+  include(GoogleTest)
+  gtest_discover_tests(flake_md_test)
 endif()
