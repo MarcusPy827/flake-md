@@ -26,7 +26,6 @@
 #include "absl/strings/str_cat.h"
 
 #include "src/utils/color_palette_wrapper/color_palette_wrapper.h"
-#include "src/utils/log/log.h"
 
 #include "vendor/material-color-utilities/cpp/dynamiccolor/dynamic_scheme.h"
 #include "vendor/material-color-utilities/cpp/scheme/scheme_expressive.h"
@@ -42,12 +41,11 @@ namespace flake {
 namespace utils {
 
 QColor ColorPaletteWrapper::GetSystemHighlightColor() {
-  Log::Info("ColorPaletteWrapper", "Highlight handler",
-    "Now fetching system highlight color...");
+  LOG(INFO) << absl::StrCat("Now fetching system highlight color...");
   const QPalette& palette = QApplication::palette();
   const QColor& result = palette.color(QPalette::Active, QPalette::Highlight);
-  Log::Ok("ColorPaletteWrapper", "Highlight handler",
-    "Successfully read system highlight color: " + result.name());
+  LOG(INFO) << absl::StrCat("Successfully read system highlight color: ",
+    result.name().toStdString(), ".");
   return result;
 }
 
@@ -69,10 +67,8 @@ material_color_utilities::Argb ColorPaletteWrapper::Hex2Rgb(
   uint32_t result = raw.toUInt(&ok, 16);
 
   if (!ok) {
-    Log::Error("ColorPaletteWrapper", "Hex2Rgb",
-      "Failed to parse hex string \"" + hex + "\".");
-    Log::Warn("ColorPaletteWrapper", "Hex2Rgb",
-      "Now defaulting to 0xFF000000...");
+    LOG(ERROR) << absl::StrCat("Failed to parse hex string \"", hex.toStdString(),
+      "\". Now defaulting to 0xFF000000...");
     return static_cast<material_color_utilities::Argb>(0xFF000000);
   }
   return static_cast<material_color_utilities::Argb>(result);
@@ -80,16 +76,15 @@ material_color_utilities::Argb ColorPaletteWrapper::Hex2Rgb(
 
 material_color_utilities::CorePalettes ColorPaletteWrapper::GenPalette(
     const QString& hex) {
-  Log::Info("ColorPaletteWrapper", "CorePalettes",
-    "Generating core palettes from hex \"" + hex + "\".");
+  LOG(INFO) << absl::StrCat("Generating core palettes from hex \"",
+    hex.toStdString(), "\".");
 
   material_color_utilities::Argb argb = Hex2Rgb(hex);
   material_color_utilities::Hct hct(argb);
   double hue = hct.get_hue();
   double chroma = hct.get_chroma();
 
-  Log::Ok("ColorPaletteWrapper", "CorePalettes",
-    "Generated palettes successfully.");
+  LOG(INFO) << absl::StrCat("Generated palettes successfully.");
 
   return {
     material_color_utilities::TonalPalette(hue, 36.0),

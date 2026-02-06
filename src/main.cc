@@ -3,7 +3,6 @@
 #include <QTranslator>
 
 #include "src/mainwindow/mainwindow.h"
-#include "src/utils/log/log.h"
 
 int main(int argc, char* argv[]) {
   QApplication a(argc, argv);
