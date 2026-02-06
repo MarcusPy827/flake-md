@@ -15,20 +15,40 @@
 #ifndef SRC_UTILS_COLOR_PALETTE_WRAPPER_COLOR_PALETTE_WRAPPER_H_
 #define SRC_UTILS_COLOR_PALETTE_WRAPPER_COLOR_PALETTE_WRAPPER_H_
 
+#include <memory>
+
 #include <QColor>
 #include <QMap>
 #include <QString>
 
 #include "vendor/material-color-utilities/cpp/palettes/core.h"
 #include "vendor/material-color-utilities/cpp/palettes/tones.h"
+#include "vendor/material-color-utilities/cpp/dynamiccolor/dynamic_scheme.h"
 
 namespace flake {
 namespace utils {
+
+enum class ColorSchemeType {
+  kExpressive,
+  kFidelity,
+  kFruitSalad,
+  kMonochrome,
+  kNeutral,
+  kVibrant,
+  kRainbow,
+  kTonalSpot
+};
+
 class ColorPaletteWrapper {
  public:
   static QColor GetSystemHighlightColor();
   static material_color_utilities::Argb Hex2Rgb(const QString& hex);
   static material_color_utilities::CorePalettes GenPalette(const QString& hex);
+  static std::unique_ptr<material_color_utilities::DynamicScheme> GenScheme(
+    const QString& primary_hex, ColorSchemeType type, bool is_dark = false,
+    double contrast_level = 0.0);
+  static QString GetTypeName(ColorSchemeType type);
+  static bool IsDark();
 };
 
 }  // namespace utils

@@ -12,13 +12,31 @@
  * this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <QApplication>
-#include <QPalette>
 #include <vector>
 #include <algorithm>
+#include <memory>
+
+#include <QApplication>
+#include <QPalette>
+#include <QStyleHints>
+
+#include "absl/log/log.h"
+#include "absl/log/check.h"
+#include "absl/strings/str_format.h"
+#include "absl/strings/str_cat.h"
 
 #include "src/utils/color_palette_wrapper/color_palette_wrapper.h"
 #include "src/utils/log/log.h"
+
+#include "vendor/material-color-utilities/cpp/dynamiccolor/dynamic_scheme.h"
+#include "vendor/material-color-utilities/cpp/scheme/scheme_expressive.h"
+#include "vendor/material-color-utilities/cpp/scheme/scheme_fidelity.h"
+#include "vendor/material-color-utilities/cpp/scheme/scheme_fruit_salad.h"
+#include "vendor/material-color-utilities/cpp/scheme/scheme_monochrome.h"
+#include "vendor/material-color-utilities/cpp/scheme/scheme_neutral.h"
+#include "vendor/material-color-utilities/cpp/scheme/scheme_vibrant.h"
+#include "vendor/material-color-utilities/cpp/scheme/scheme_rainbow.h"
+#include "vendor/material-color-utilities/cpp/scheme/scheme_tonal_spot.h"
 
 namespace flake {
 namespace utils {
@@ -42,6 +60,9 @@ material_color_utilities::Argb ColorPaletteWrapper::Hex2Rgb(
 
   if (raw.length() == 6) {
     raw = "FF" + raw;
+  } else if (raw.length() == 8) {
+    // RRGGBBAA → AARRGGBB
+    raw = raw.mid(6) + raw.mid(0, 6);
   }
 
   bool ok = false;
@@ -77,6 +98,96 @@ material_color_utilities::CorePalettes ColorPaletteWrapper::GenPalette(
     material_color_utilities::TonalPalette(hue, 6.0),
     material_color_utilities::TonalPalette(hue, 8.0)
   };
+}
+
+std::unique_ptr<material_color_utilities::DynamicScheme>
+    ColorPaletteWrapper::GenScheme(const QString& primary_hex,
+    ColorSchemeType type, bool is_dark, double contrast_level) {
+  LOG(INFO) << absl::StrCat("Generating dynamic scheme from hex \"",
+    primary_hex.toStdString(), "\" with type\"",
+    GetTypeName(type).toStdString(), "\".");
+
+  material_color_utilities::Argb argb = Hex2Rgb(primary_hex);
+  material_color_utilities::Hct hct(argb);
+
+  switch (type) {
+    case ColorSchemeType::kExpressive: {
+      return std::make_unique<material_color_utilities::SchemeExpressive>(
+        hct, is_dark, contrast_level);
+    }
+    case ColorSchemeType::kFidelity: {
+      return std::make_unique<material_color_utilities::SchemeFidelity>(
+        hct, is_dark, contrast_level);
+      }
+    case ColorSchemeType::kFruitSalad: {
+      return std::make_unique<material_color_utilities::SchemeFruitSalad>(
+        hct, is_dark, contrast_level);
+      }
+    case ColorSchemeType::kMonochrome: {
+      return std::make_unique<material_color_utilities::SchemeMonochrome>(
+        hct, is_dark, contrast_level);
+      }
+    case ColorSchemeType::kNeutral: {
+      return std::make_unique<material_color_utilities::SchemeNeutral>(
+        hct, is_dark, contrast_level);
+    }
+    case ColorSchemeType::kVibrant: {
+      return std::make_unique<material_color_utilities::SchemeVibrant>(
+        hct, is_dark, contrast_level);
+    }
+    case ColorSchemeType::kRainbow: {
+      return std::make_unique<material_color_utilities::SchemeRainbow>(
+        hct, is_dark, contrast_level);
+    }
+    case ColorSchemeType::kTonalSpot: {
+      return std::make_unique<material_color_utilities::SchemeTonalSpot>(
+        hct, is_dark, contrast_level);
+    }
+    default: {
+      LOG(ERROR) << absl::StrCat("Unknown ColorSchemeType \"",
+        GetTypeName(type).toStdString(), "\", defaulting to \"",
+        GetTypeName(ColorSchemeType::kTonalSpot).toStdString(), "\"...");
+      return std::make_unique<material_color_utilities::SchemeTonalSpot>(
+          hct, is_dark, contrast_level);
+    }
+  }
+}
+
+QString ColorPaletteWrapper::GetTypeName(ColorSchemeType type) {
+  switch (type) {
+    case ColorSchemeType::kExpressive: {
+      return "ColorSchemeType::kExpressive";
+    }
+    case ColorSchemeType::kFidelity: {
+      return "ColorSchemeType::kFidelity";
+    }
+    case ColorSchemeType::kFruitSalad: {
+      return "ColorSchemeType::kFruitSalad";
+    }
+    case ColorSchemeType::kMonochrome: {
+      return "ColorSchemeType::kMonochrome";
+    }
+    case ColorSchemeType::kNeutral: {
+      return "ColorSchemeType::kNeutral";
+    }
+    case ColorSchemeType::kVibrant: {
+      return "ColorSchemeType::kVibrant";
+    }
+    case ColorSchemeType::kRainbow: {
+      return "ColorSchemeType::kRainbow";
+    }
+    case ColorSchemeType::kTonalSpot: {
+      return "ColorSchemeType::kTonalSpot";
+    }
+  }
+
+  LOG(ERROR) << "Unknown ColorSchemeType: " << static_cast<int>(type)
+    << ", you may want to check your code.";
+  return "Unknown";
+}
+
+bool ColorPaletteWrapper::IsDark() {
+  return (qApp->styleHints()->colorScheme() == Qt::ColorScheme::Dark);
 }
 
 }  // namespace utils

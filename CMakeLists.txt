@@ -73,6 +73,7 @@ target_link_libraries(flake-md
   absl::flat_hash_map
   absl::raw_logging_internal
   absl::optional
+  absl::log
   GTest::gtest_main
   MaterialColorUtils
 )

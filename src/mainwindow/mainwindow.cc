@@ -12,6 +12,8 @@
  * this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <memory>
+
 #include "src/mainwindow/mainwindow.h"
 #include "src/utils/color_palette_wrapper/color_palette_wrapper.h"
 
@@ -20,10 +22,14 @@ namespace frontend {
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   this->setWindowTitle(tr("Flake Markdown Editor"));
+  this->resize(800, 600);
+
   QString highlight_color = utils::ColorPaletteWrapper::
     GetSystemHighlightColor().name();
-  material_color_utilities::CorePalettes palettes =
-    utils::ColorPaletteWrapper::GenPalette(highlight_color);
+  std::unique_ptr<material_color_utilities::DynamicScheme> scheme =
+    utils::ColorPaletteWrapper::GenScheme(highlight_color,
+    utils::ColorSchemeType::kTonalSpot, utils::ColorPaletteWrapper::IsDark(),
+    0.0);
 }
 
 }  // namespace frontend
