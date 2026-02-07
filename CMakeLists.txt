@@ -38,6 +38,8 @@ set(COMMON_SOURCES
   src/utils/log/log.cc
   src/utils/strings/strings.h
   src/utils/strings/strings.cc
+  src/utils/colors/colors.h
+  src/utils/colors/colors.cc
   src/utils/color_palette_wrapper/color_palette_wrapper.h
   src/utils/color_palette_wrapper/color_palette_wrapper.cc
   src/theme_loader/theme_conf.h
