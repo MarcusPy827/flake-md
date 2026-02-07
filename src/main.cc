@@ -4,8 +4,11 @@
 
 #include "src/mainwindow/mainwindow.h"
 
+#include "absl/log/initialize.h"
+
 int main(int argc, char* argv[]) {
   QApplication a(argc, argv);
+  absl::InitializeLog();
 
   QTranslator translator;
   const QStringList ui_lang = QLocale::system().uiLanguages();

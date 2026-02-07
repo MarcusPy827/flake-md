@@ -32,6 +32,7 @@ include_directories(${PROJECT_SOURCE_DIR})
 set(COMMON_SOURCES
   ${TS_FILES}
   ${PALETTE_UTILS_SOURCES}
+  res/resources.qrc
   src/mainwindow/mainwindow.cc
   src/mainwindow/mainwindow.h
   src/utils/log/log.h
@@ -45,6 +46,8 @@ set(COMMON_SOURCES
   src/theme_loader/theme_conf.h
   src/theme_loader/theme_loader.h
   src/theme_loader/theme_loader.cc
+  src/font_loader/font_loader.h
+  src/font_loader/font_loader.cc
 )
 
 set(PROJECT_SOURCES
@@ -81,6 +84,7 @@ target_link_libraries(flake-md
   absl::raw_logging_internal
   absl::optional
   absl::log
+  absl::log_initialize
   GTest::gtest_main
   MaterialColorUtils
 )
@@ -119,6 +123,7 @@ if(BUILD_TESTING)
     Qt${QT_VERSION_MAJOR}::Widgets 
     absl::base
     absl::log
+    absl::log_initialize
     GTest::gtest_main
     MaterialColorUtils
   )
