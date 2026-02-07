@@ -33,7 +33,7 @@ QFont FontLoader::GetOutlinedMaterialSymbolFont() {
     outlined_symbol_id_ = QFontDatabase::addApplicationFont(
       ":/m3qw/fonts/fonts/material-symbols/material_symbol_outlined.ttf");
     is_outlined_symbols_loaded_ = true;
-    
+
     LOG(INFO) << absl::StrCat("Outlined material symbol font has been loaded.");
   }
 
