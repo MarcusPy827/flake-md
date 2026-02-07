@@ -43,6 +43,8 @@ class ColorPaletteWrapper {
  public:
   static QColor GetSystemHighlightColor();
   static material_color_utilities::Argb Hex2Rgb(const QString& hex);
+  static QString Argb2Hex(material_color_utilities::Argb argb,
+    bool read_alpha = true);
   static material_color_utilities::CorePalettes GenPalette(const QString& hex);
   static std::unique_ptr<material_color_utilities::DynamicScheme> GenScheme(
     const QString& primary_hex, ColorSchemeType type, bool is_dark = false,

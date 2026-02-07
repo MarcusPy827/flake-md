@@ -26,10 +26,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
   QString highlight_color = utils::ColorPaletteWrapper::
     GetSystemHighlightColor().name();
-  std::unique_ptr<material_color_utilities::DynamicScheme> scheme =
+  std::unique_ptr<material_color_utilities::DynamicScheme> light_scheme =
     utils::ColorPaletteWrapper::GenScheme(highlight_color,
-    utils::ColorSchemeType::kTonalSpot, utils::ColorPaletteWrapper::IsDark(),
-    0.0);
+    utils::ColorSchemeType::kTonalSpot, false, 0.0);
+  std::unique_ptr<material_color_utilities::DynamicScheme> dark_scheme =
+    utils::ColorPaletteWrapper::GenScheme(highlight_color,
+    utils::ColorSchemeType::kTonalSpot, true, 0.0);
+
+  QWidget * base_layer = new QWidget;
+  base_layer->setProperty("class", "background_layer");
+  this->setCentralWidget(base_layer);
+
+  if (theme_loader_ == nullptr) {
+    theme_loader_ = new loader::ThemeLoader(base_layer, highlight_color, this);
+  }
 }
 
 }  // namespace frontend

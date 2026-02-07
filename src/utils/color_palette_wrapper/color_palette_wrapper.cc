@@ -67,11 +67,43 @@ material_color_utilities::Argb ColorPaletteWrapper::Hex2Rgb(
   uint32_t result = raw.toUInt(&ok, 16);
 
   if (!ok) {
-    LOG(ERROR) << absl::StrCat("Failed to parse hex string \"", hex.toStdString(),
-      "\". Now defaulting to 0xFF000000...");
+    LOG(ERROR) << absl::StrCat("Failed to parse hex string \"",
+      hex.toStdString(), "\". Now defaulting to 0xFF000000...");
     return static_cast<material_color_utilities::Argb>(0xFF000000);
   }
   return static_cast<material_color_utilities::Argb>(result);
+}
+
+QString ColorPaletteWrapper::Argb2Hex(material_color_utilities::Argb argb,
+    bool read_alpha) {
+  uint32_t raw = static_cast<uint32_t>(argb);
+  QString result;
+
+  if (read_alpha) {
+    // AARRGGBB → #RRGGBBAA
+    uint8_t alpha = (raw >> 24) & 0xFF;
+    uint8_t red = (raw >> 16) & 0xFF;
+    uint8_t green = (raw >> 8) & 0xFF;
+    uint8_t blue = raw & 0xFF;
+
+    result = QString("#%1%2%3%4")
+      .arg(red, 2, 16, QChar('0'))
+      .arg(green, 2, 16, QChar('0'))
+      .arg(blue, 2, 16, QChar('0'))
+      .arg(alpha, 2, 16, QChar('0'));
+  } else {
+    // AARRGGBB → #RRGGBB
+    uint8_t red = (raw >> 16) & 0xFF;
+    uint8_t green = (raw >> 8) & 0xFF;
+    uint8_t blue = raw & 0xFF;
+
+    result = QString("#%1%2%3")
+      .arg(red, 2, 16, QChar('0'))
+      .arg(green, 2, 16, QChar('0'))
+      .arg(blue, 2, 16, QChar('0'));
+  }
+
+  return result.toUpper();
 }
 
 material_color_utilities::CorePalettes ColorPaletteWrapper::GenPalette(

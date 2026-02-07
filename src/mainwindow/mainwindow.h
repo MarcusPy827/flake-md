@@ -17,6 +17,8 @@
 
 #include <QMainWindow>
 
+#include "src/theme_loader/theme_loader.h"
+
 namespace flake {
 namespace frontend {
 class MainWindow : public QMainWindow {
@@ -27,7 +29,7 @@ class MainWindow : public QMainWindow {
   ~MainWindow() = default;
 
  private:
-  
+  loader::ThemeLoader * theme_loader_ = nullptr;
 };
 
 }  // namespace frontend

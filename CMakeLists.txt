@@ -36,8 +36,13 @@ set(COMMON_SOURCES
   src/mainwindow/mainwindow.h
   src/utils/log/log.h
   src/utils/log/log.cc
+  src/utils/strings/strings.h
+  src/utils/strings/strings.cc
   src/utils/color_palette_wrapper/color_palette_wrapper.h
   src/utils/color_palette_wrapper/color_palette_wrapper.cc
+  src/theme_loader/theme_conf.h
+  src/theme_loader/theme_loader.h
+  src/theme_loader/theme_loader.cc
 )
 
 set(PROJECT_SOURCES

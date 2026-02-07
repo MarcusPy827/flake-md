@@ -83,7 +83,7 @@ TEST(SystemAccentColorTest, TestHexValid) {
   EXPECT_TRUE(VerifyValidHex(result_gen));
 }
 
-TEST(Hex2RgbFormatTest, TestCastValid) {
+TEST(Hex2ARgbFormatTest, TestCastValid) {
   auto hex_2_rgb_gen_1 = utils::ColorPaletteWrapper::Hex2Rgb("#009688");
   auto hex_2_rgb_ground_truth_1 = static_cast<material_color_utilities::Argb>(
     0xFF009688u);
@@ -112,6 +112,21 @@ TEST(ColorPaletteWrapperTest, InvalidHexInput) {
   auto invalid_hex_ground_truth = static_cast<material_color_utilities::Argb>(
     0xFF000000u);
   EXPECT_EQ(invalid_hex_gen, invalid_hex_ground_truth);
+}
+
+TEST(Argb2HexFormatTest, TestHexValid) {
+  auto argb_2_hex_raw_1 = static_cast<material_color_utilities::Argb>(
+    0xFF009688u);
+  auto argb_2_hex_gen_1 = utils::ColorPaletteWrapper::Argb2Hex(
+    argb_2_hex_raw_1, true);
+
+  auto argb_2_hex_raw_2 = static_cast<material_color_utilities::Argb>(
+    0xFF2196F3u);
+  auto argb_2_hex_gen_2 = utils::ColorPaletteWrapper::Argb2Hex(
+    argb_2_hex_raw_2, true);
+
+  EXPECT_EQ(argb_2_hex_gen_1, "#009688FF");
+  EXPECT_EQ(argb_2_hex_gen_2, "#2196F3FF");
 }
 
 TEST(ColorPaletteWrapperTest, GenPaletteTest) {
