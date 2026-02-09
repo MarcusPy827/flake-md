@@ -17,6 +17,7 @@
 
 #include <QMainWindow>
 #include <QLabel>
+#include <QPushButton>
 
 #include "src/theme_loader/theme_loader.h"
 
@@ -31,8 +32,16 @@ class MainWindow : public QMainWindow {
 
  private:
   QLabel * window_title_ = nullptr;
+  QPushButton * minimize_window_btn_ = nullptr;
+  QPushButton * maximize_window_btn_ = nullptr;
+  QPushButton * close_window_btn_ = nullptr;
 
   loader::ThemeLoader * theme_loader_ = nullptr;
+
+ private slots:
+  void MinimizeWindow();
+  void ToggleMaximize();
+  void CloseWindow();
 };
 
 }  // namespace frontend
