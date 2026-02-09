@@ -25,8 +25,9 @@
 #include <QMap>
 #include <QList>
 
-#include "vendor/material-color-utilities/cpp/dynamiccolor/dynamic_scheme.h"
 #include "src/utils/strings/strings.h"
+#include "src/utils/color_palette_wrapper/color_palette_wrapper.h"
+#include "vendor/material-color-utilities/cpp/dynamiccolor/dynamic_scheme.h"
 
 namespace flake {
 namespace loader {
@@ -43,20 +44,50 @@ struct SchemeTuple {
 
 static QString GetAppBackground(
   const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
-  uint32_t bg_color = palette->GetBackground();
-  QString hex_color = QString::asprintf("#%06x", bg_color & 0xFFFFFF);
+  material_color_utilities::Argb bg_color = palette->GetSurface();
+  QString bg_hex = utils::ColorPaletteWrapper::Argb2Hex(bg_color);
 
   return utils::Strings::TemplateCat(
     QStringLiteral(R"""(
       *[class='background_layer'] {
           background: %t1%;
-      })"""), QList<QString>{hex_color});
+      })"""), QList<QString>{bg_hex});
+}
+
+static QString GetTitleBarStyle(
+  const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      *[class='title_bar'] {
+          min-height: 32px;
+          max-height: 32px;
+          background: transparent;
+      })"""), QList<QString>{});
+}
+
+static QString GetWindowTitleStyle(
+  const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+  material_color_utilities::Argb text_color = palette->GetPrimary();
+  QString text_hex = utils::ColorPaletteWrapper::Argb2Hex(text_color, true);
+
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      *[class='window_title'] {
+          color: %t1%;
+          font-size: 18px;
+          font-weight: bold;
+      })"""), QList<QString>{text_hex});
 }
 
 static StyleTuple GetThemeMap(const SchemeTuple& conf) {
   return {
-    GetAppBackground(conf.light),
+    GetAppBackground(conf.light)
+      + GetTitleBarStyle(conf.light)
+      + GetWindowTitleStyle(conf.light),
     GetAppBackground(conf.dark)
+      + GetTitleBarStyle(conf.dark)
+      + GetWindowTitleStyle(conf.dark)
   };
 }
 

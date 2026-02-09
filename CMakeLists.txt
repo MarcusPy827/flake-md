@@ -14,6 +14,7 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets LinguistTools)
 
 add_subdirectory(vendor/abseil-cpp)
 add_subdirectory(vendor/gtest)
+add_subdirectory(vendor/qwindowkit)
 add_subdirectory(cmake/material-color-utils)
 
 set(TS_FILES 
@@ -78,7 +79,8 @@ else()
 endif()
 
 target_link_libraries(flake-md 
-  PRIVATE Qt${QT_VERSION_MAJOR}::Widgets 
+  PRIVATE 
+  Qt${QT_VERSION_MAJOR}::Widgets 
   absl::strings
   absl::flat_hash_map
   absl::raw_logging_internal
@@ -87,6 +89,11 @@ target_link_libraries(flake-md
   absl::log_initialize
   GTest::gtest_main
   MaterialColorUtils
+)
+
+target_link_libraries(flake-md 
+  PUBLIC 
+  QWindowKit::Widgets
 )
 
 if(${QT_VERSION} VERSION_LESS 6.1.0)
@@ -121,6 +128,7 @@ if(BUILD_TESTING)
   )
   target_link_libraries(flake_md_test PRIVATE
     Qt${QT_VERSION_MAJOR}::Widgets 
+    QWindowKit::Widgets
     absl::base
     absl::log
     absl::log_initialize

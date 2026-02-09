@@ -16,6 +16,7 @@
 #define SRC_MAINWINDOW_MAINWINDOW_H_
 
 #include <QMainWindow>
+#include <QLabel>
 
 #include "src/theme_loader/theme_loader.h"
 
@@ -29,6 +30,8 @@ class MainWindow : public QMainWindow {
   ~MainWindow() = default;
 
  private:
+  QLabel * window_title_ = nullptr;
+
   loader::ThemeLoader * theme_loader_ = nullptr;
 };
 

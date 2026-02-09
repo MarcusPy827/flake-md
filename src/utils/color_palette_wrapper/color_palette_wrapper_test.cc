@@ -125,8 +125,8 @@ TEST(Argb2HexFormatTest, TestHexValid) {
   auto argb_2_hex_gen_2 = utils::ColorPaletteWrapper::Argb2Hex(
     argb_2_hex_raw_2, true);
 
-  EXPECT_EQ(argb_2_hex_gen_1, "#009688FF");
-  EXPECT_EQ(argb_2_hex_gen_2, "#2196F3FF");
+  EXPECT_EQ(argb_2_hex_gen_1, "#FF009688");
+  EXPECT_EQ(argb_2_hex_gen_2, "#FF2196F3");
 }
 
 TEST(ColorPaletteWrapperTest, GenPaletteTest) {

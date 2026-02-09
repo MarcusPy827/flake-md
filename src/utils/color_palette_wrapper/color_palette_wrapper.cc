@@ -87,10 +87,10 @@ QString ColorPaletteWrapper::Argb2Hex(material_color_utilities::Argb argb,
     uint8_t blue = raw & 0xFF;
 
     result = QString("#%1%2%3%4")
+      .arg(alpha, 2, 16, QChar('0'))
       .arg(red, 2, 16, QChar('0'))
       .arg(green, 2, 16, QChar('0'))
-      .arg(blue, 2, 16, QChar('0'))
-      .arg(alpha, 2, 16, QChar('0'));
+      .arg(blue, 2, 16, QChar('0'));
   } else {
     // AARRGGBB → #RRGGBB
     uint8_t red = (raw >> 16) & 0xFF;
