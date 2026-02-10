@@ -35,9 +35,9 @@ class ThemeLoader: public QObject {
     QWidget * parent = nullptr);
   ~ThemeLoader() = default;
   void LoadThemeFromMap(bool use_dark_mode = false);
+  bool IsDarkMode();
 
  private:
-  bool IsDarkMode();
   QWidget * install_target_ = nullptr;
   SchemeTuple palette_conf_;
   StyleTuple theme_map_;

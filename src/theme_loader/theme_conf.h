@@ -47,12 +47,22 @@ static QString GetAppBackground(
   const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
   material_color_utilities::Argb bg_color = palette->GetSurfaceContainer();
   QString bg_hex = utils::ColorPaletteWrapper::Argb2Hex(bg_color);
+  material_color_utilities::Argb border_color = palette->GetPrimary();
+  QString border_hex = utils::ColorPaletteWrapper::Argb2Hex(border_color);
 
   return utils::Strings::TemplateCat(
     QStringLiteral(R"""(
       *[class='background_layer'] {
         background: %t1%;
-      })"""), QList<QString>{bg_hex});
+        border: 1px solid %t2%;
+        border-radius: 8px;
+      }
+        
+      *[class='background_layer_maximized'] {
+        background: %t1%;
+        border: 0px solid %t2%;
+        border-radius: 0px;
+      })"""), QList<QString>{bg_hex, border_hex});
 }
 
 static QString GetTitleBarStyle(
@@ -77,8 +87,63 @@ static QString GetWindowTitleStyle(
       *[class='window_title'] {
         color: %t1%;
         font-size: 16px;
-        font-weight: bold;
       })"""), QList<QString>{text_hex});
+}
+
+static QString GetTitleBarMenuBtnStyle(
+  const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+  material_color_utilities::Argb icon_color = palette->GetPrimary();
+  QString icon_hex = utils::ColorPaletteWrapper::Argb2Hex(icon_color, true);
+  material_color_utilities::Argb border_color = palette->GetSurfaceContainer();
+  QString border_hex = utils::ColorPaletteWrapper::Argb2Hex(border_color,
+    true);
+  material_color_utilities::Argb state_layer_color = palette
+    ->GetOnSurfaceVariant();
+  QString state_layer_hex_raw = utils::ColorPaletteWrapper::Argb2Hex(
+    state_layer_color, true);
+  QString state_layer_hex_hover = utils::Colors::ApplyOpacityToHexColor(
+    state_layer_hex_raw, 0.08);
+  QString state_layer_hex_pressed = utils::Colors::ApplyOpacityToHexColor(
+    state_layer_hex_raw, 0.1);
+
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      *[class='title_bar_menu_item'] {
+        color: %t1%;
+        background: transparent;
+        border: 1px solid %t2%;
+        border-radius: 4px;
+        height: 24px;
+        outline: none;
+        padding-left: 4px;
+        padding-right: 4px;
+        font-size: 16px;
+      }
+          
+      *[class='title_bar_menu_item']:hover {
+        color: %t1%;
+        background: %t3%;
+        border: 1px solid %t2%;
+        border-radius: 4px;
+        height: 24px;
+        outline: none;
+        padding-left: 4px;
+        padding-right: 4px;
+        font-size: 16px;
+      }
+          
+      *[class='title_bar_menu_item']:pressed {
+        color: %t1%;
+        background: %t4%;
+        border: 1px solid %t2%;
+        border-radius: 4px;
+        height: 24px;
+        outline: none;
+        padding-left: 4px;
+        padding-right: 4px;
+        font-size: 16px;
+      })"""), QList<QString>{icon_hex, border_hex, state_layer_hex_hover,
+                             state_layer_hex_pressed});
 }
 
 static QString GetTitleBarActionBtnStyle(
@@ -273,10 +338,10 @@ static QString GetAppBarSearchBarStyle(
         color: %t1%;
         background: %t2%;
         border: 0px solid %t2%;
-        border-radius: 28px;
-        height: 56px;
-        padding-left: 28px;
-        padding-right: 28px;
+        border-radius: 24px;
+        height: 48px;
+        padding-left: 24px;
+        padding-right: 24px;
         font-size: 16px;
         })"""), QList<QString>{text_hex, bg_hex});
 }
@@ -286,6 +351,7 @@ static StyleTuple GetThemeMap(const SchemeTuple& conf) {
     GetAppBackground(conf.light)
       + GetTitleBarStyle(conf.light)
       + GetWindowTitleStyle(conf.light)
+      + GetTitleBarMenuBtnStyle(conf.light)
       + GetTitleBarActionBtnStyle(conf.light)
       + GetTitleBarCloseStyle(conf.light)
       + GetNavRailStyle(conf.light)
@@ -295,6 +361,7 @@ static StyleTuple GetThemeMap(const SchemeTuple& conf) {
     GetAppBackground(conf.dark)
       + GetTitleBarStyle(conf.dark)
       + GetWindowTitleStyle(conf.dark)
+      + GetTitleBarMenuBtnStyle(conf.dark)
       + GetTitleBarActionBtnStyle(conf.dark)
       + GetTitleBarCloseStyle(conf.dark)
       + GetNavRailStyle(conf.dark)

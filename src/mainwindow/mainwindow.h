@@ -32,7 +32,9 @@ class MainWindow : public QMainWindow {
   ~MainWindow() = default;
 
  private:
+  QWidget * base_layer_ = nullptr;
   QLabel * window_title_ = nullptr;
+  QPushButton * file_menu_ = nullptr;
   QPushButton * minimize_window_btn_ = nullptr;
   QPushButton * maximize_window_btn_ = nullptr;
   QPushButton * close_window_btn_ = nullptr;
@@ -46,6 +48,10 @@ class MainWindow : public QMainWindow {
   void MinimizeWindow();
   void ToggleMaximize();
   void CloseWindow();
+  void UpdateTitleBarIcons();
+
+ protected:
+  void changeEvent(QEvent *event) override;
 };
 
 }  // namespace frontend

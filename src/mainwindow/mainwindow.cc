@@ -40,6 +40,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
   this->setWindowTitle(tr("Flake Markdown Editor"));
   this->resize(800, 600);
+  this->setStyleSheet("QMainWindow { background: transparent; }");
+  this->setAttribute(Qt::WA_TranslucentBackground);
 
   QString highlight_color = utils::ColorPaletteWrapper::
     GetSystemHighlightColor().name();
@@ -50,18 +52,20 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     utils::ColorPaletteWrapper::GenScheme(highlight_color,
     utils::ColorSchemeType::kTonalSpot, true, 0.0);
 
-  QWidget * base_layer = new QWidget;
-  base_layer->setProperty("class", "background_layer");
-  this->setCentralWidget(base_layer);
+  if (base_layer_ == nullptr) {
+    base_layer_ = new QWidget();
+    base_layer_->setProperty("class", "background_layer");
+  }
+  this->setCentralWidget(base_layer_);
 
   if (theme_loader_ == nullptr) {
-    theme_loader_ = new loader::ThemeLoader(base_layer, highlight_color, this);
+    theme_loader_ = new loader::ThemeLoader(base_layer_, highlight_color, this);
   }
 
   QVBoxLayout * base_layout = new QVBoxLayout();
-  base_layout->setContentsMargins(0, 0, 0, 0);
+  base_layout->setContentsMargins(1, 1, 1, 1);
   base_layout->setSpacing(0);
-  base_layer->setLayout(base_layout);
+  base_layer_->setLayout(base_layout);
 
   QWidget * title_bar = new QWidget();
   title_bar->setProperty("class", "title_bar");
@@ -72,6 +76,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   title_bar_layout->setContentsMargins(8, 0, 8, 0);
   title_bar_layout->setSpacing(6);
   title_bar->setLayout(title_bar_layout);
+
+  if (file_menu_ == nullptr) {
+    file_menu_ = new QPushButton();
+    file_menu_->setProperty("class", "title_bar_menu_item");
+  }
+  file_menu_->setText(tr("&File"));
+  agent->setHitTestVisible(file_menu_, true);
+  title_bar_layout->addWidget(file_menu_);
+
+  QSpacerItem * menu_bar_spacer = new QSpacerItem(32, 32,
+    QSizePolicy::Expanding, QSizePolicy::Expanding);
+  title_bar_layout->addSpacerItem(menu_bar_spacer);
 
   if (window_title_ == nullptr) {
     window_title_ = new QLabel();
@@ -200,6 +216,18 @@ void MainWindow::MinimizeWindow() {
 }
 
 void MainWindow::ToggleMaximize() {
+  if (this->isMaximized()) {
+    this->showNormal();
+  } else {
+    this->showMaximized();
+  }
+}
+
+void MainWindow::CloseWindow() {
+  this->close();
+}
+
+void MainWindow::UpdateTitleBarIcons() {
   bool update_icon = false;
   if (this->maximize_window_btn_ == nullptr) {
     LOG(ERROR) << absl::StrCat("Maximize window button is a null pointer. ",
@@ -208,21 +236,41 @@ void MainWindow::ToggleMaximize() {
     update_icon = true;
   }
 
-  if (this->isMaximized()) {
-    this->showNormal();
-    if (update_icon) {
+  bool update_window_border = false;
+  if (this->base_layer_ == nullptr || theme_loader_ == nullptr) {
+    LOG(ERROR) << absl::StrCat(
+      "Either ase layer widget or theme loader is a null pointer. ",
+      "Skipping updating icons...");
+  } else {
+    update_window_border = true;
+  }
+
+  if (update_icon) {
+    if (this->isMaximized()) {
+      this->maximize_window_btn_->setText("keyboard_arrow_down");
+    } else {
       this->maximize_window_btn_->setText("keyboard_arrow_up");
     }
-  } else {
-    this->showMaximized();
-    if (update_icon) {
-      this->maximize_window_btn_->setText("keyboard_arrow_down");
+  }
+
+  if (update_window_border) {
+    if (this->isMaximized()) {
+      base_layer_->setProperty("class", "");
+      base_layer_->setProperty("class", "background_layer_maximized");
+      theme_loader_->LoadThemeFromMap(theme_loader_->IsDarkMode());
+    } else {
+      base_layer_->setProperty("class", "");
+      base_layer_->setProperty("class", "background_layer");
+      theme_loader_->LoadThemeFromMap(theme_loader_->IsDarkMode());
     }
   }
 }
 
-void MainWindow::CloseWindow() {
-  this->close();
+void MainWindow::changeEvent(QEvent *event) {
+  if (event->type() == QEvent::WindowStateChange) {
+    UpdateTitleBarIcons();
+  }
+  QMainWindow::changeEvent(event);
 }
 
 }  // namespace frontend
