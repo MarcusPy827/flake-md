@@ -18,6 +18,7 @@
 #include <QHBoxLayout>
 #include <QSpacerItem>
 #include <QSizePolicy>
+#include <QGridLayout>
 
 #include <QWKWidgets/widgetwindowagent.h>
 
@@ -119,9 +120,79 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   agent->setSystemButton(QWK::WindowAgentBase::Close, close_window_btn_);
   title_bar_layout->addWidget(close_window_btn_);
 
-  QSpacerItem * window_place_holder = new QSpacerItem(32, 32,
-    QSizePolicy::Expanding, QSizePolicy::Expanding);
-  base_layout->addSpacerItem(window_place_holder);
+  QWidget * app_bar = new QWidget();
+  app_bar->setProperty("class", "app_bar");
+  base_layout->addWidget(app_bar);
+
+  QHBoxLayout * app_bar_layout = new QHBoxLayout();
+  app_bar_layout->setContentsMargins(8, 0, 8, 0);
+  app_bar_layout->setSpacing(0);
+  app_bar_layout->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+  app_bar->setLayout(app_bar_layout);
+
+  if (side_bar_btn_ == nullptr) {
+    side_bar_btn_ = new QPushButton();
+    side_bar_btn_->setProperty("class", "app_bar_icon_btn");
+  }
+  side_bar_btn_->setText("menu_open");
+  side_bar_btn_->setFont(loader::FontLoader::GetRoundedMaterialSymbolFont());
+  app_bar_layout->addWidget(side_bar_btn_);
+
+  QSpacerItem * leading_icon_btn_padding = new QSpacerItem(4, 48,
+      QSizePolicy::Fixed, QSizePolicy::Fixed);
+  app_bar_layout->addSpacerItem(leading_icon_btn_padding);
+
+  QGridLayout * search_bar_layout_internal = new QGridLayout();
+  search_bar_layout_internal->setContentsMargins(0, 0, 0, 0);
+  search_bar_layout_internal->setSpacing(0);
+  app_bar_layout->addLayout(search_bar_layout_internal);
+
+  if (search_bar_ == nullptr) {
+    search_bar_ = new QLineEdit();
+    search_bar_->setProperty("class", "app_bar_search_bar");
+  }
+  search_bar_->setPlaceholderText(tr("Search workspace..."));
+  search_bar_layout_internal->addWidget(search_bar_, 0, 0);
+
+  QHBoxLayout * search_bar_icon_btn_layout_internal = new QHBoxLayout();
+  search_bar_icon_btn_layout_internal->setContentsMargins(0, 0, 0, 0);
+  search_bar_icon_btn_layout_internal->setSpacing(0);
+  search_bar_layout_internal->addLayout(
+  search_bar_icon_btn_layout_internal, 0, 0, Qt::AlignRight |
+    Qt::AlignVCenter);
+
+  QPushButton * search_icon = new QPushButton();
+  search_icon->setProperty("class", "app_bar_icon_btn");
+  search_icon->setText("search");
+  search_icon->setFont(loader::FontLoader::GetRoundedMaterialSymbolFont());
+  search_bar_icon_btn_layout_internal->addWidget(search_icon);
+
+  QSpacerItem * search_bar_icon_btn_padding = new QSpacerItem(4, 1,
+    QSizePolicy::Fixed, QSizePolicy::Fixed);
+  search_bar_icon_btn_layout_internal->addSpacerItem(
+    search_bar_icon_btn_padding);
+
+  QSpacerItem * title_trailing_spacer_internal = new QSpacerItem(8, 48,
+    QSizePolicy::Fixed, QSizePolicy::Fixed);
+  app_bar_layout->addSpacerItem(title_trailing_spacer_internal);
+
+  if (menu_btn_ == nullptr) {
+    menu_btn_ = new QPushButton();
+    menu_btn_->setProperty("class", "app_bar_icon_btn");
+  }
+  menu_btn_->setText("more_vert");
+  menu_btn_->setFont(loader::FontLoader::GetRoundedMaterialSymbolFont());
+  app_bar_layout->addWidget(menu_btn_);
+
+  QHBoxLayout * window_content_layout = new QHBoxLayout();
+  window_content_layout->setContentsMargins(0, 0, 0, 0);
+  window_content_layout->setSpacing(0);
+  base_layout->addLayout(window_content_layout);
+
+  QWidget * navigation_rail = new QWidget();
+  navigation_rail->setProperty("class", "nav_rail");
+  navigation_rail->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+  window_content_layout->addWidget(navigation_rail);
 }
 
 void MainWindow::MinimizeWindow() {
@@ -149,6 +220,7 @@ void MainWindow::ToggleMaximize() {
     }
   }
 }
+
 void MainWindow::CloseWindow() {
   this->close();
 }

@@ -18,6 +18,7 @@
 #include <QMainWindow>
 #include <QLabel>
 #include <QPushButton>
+#include <QLineEdit>
 
 #include "src/theme_loader/theme_loader.h"
 
@@ -35,6 +36,9 @@ class MainWindow : public QMainWindow {
   QPushButton * minimize_window_btn_ = nullptr;
   QPushButton * maximize_window_btn_ = nullptr;
   QPushButton * close_window_btn_ = nullptr;
+  QPushButton * side_bar_btn_ = nullptr;
+  QLineEdit * search_bar_ = nullptr;
+  QPushButton * menu_btn_ = nullptr;
 
   loader::ThemeLoader * theme_loader_ = nullptr;
 

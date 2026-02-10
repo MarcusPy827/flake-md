@@ -45,7 +45,7 @@ struct SchemeTuple {
 
 static QString GetAppBackground(
   const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
-  material_color_utilities::Argb bg_color = palette->GetSurface();
+  material_color_utilities::Argb bg_color = palette->GetSurfaceContainer();
   QString bg_hex = utils::ColorPaletteWrapper::Argb2Hex(bg_color);
 
   return utils::Strings::TemplateCat(
@@ -85,7 +85,7 @@ static QString GetTitleBarActionBtnStyle(
   const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
   material_color_utilities::Argb icon_color = palette->GetPrimary();
   QString icon_hex = utils::ColorPaletteWrapper::Argb2Hex(icon_color, true);
-  material_color_utilities::Argb border_color = palette->GetSurface();
+  material_color_utilities::Argb border_color = palette->GetSurfaceContainer();
   QString border_hex = utils::ColorPaletteWrapper::Argb2Hex(border_color,
     true);
   material_color_utilities::Argb state_layer_color = palette
@@ -138,7 +138,7 @@ static QString GetTitleBarCloseStyle(
   const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
   material_color_utilities::Argb icon_color = palette->GetPrimary();
   QString icon_hex = utils::ColorPaletteWrapper::Argb2Hex(icon_color, true);
-  material_color_utilities::Argb border_color = palette->GetSurface();
+  material_color_utilities::Argb border_color = palette->GetSurfaceContainer();
   QString border_hex = utils::ColorPaletteWrapper::Argb2Hex(border_color,
     true);
   material_color_utilities::Argb state_layer_color = palette
@@ -193,18 +193,114 @@ static QString GetTitleBarCloseStyle(
                              state_layer_hex_pressed});
 }
 
+static QString GetNavRailStyle(
+    const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+  material_color_utilities::Argb bg_color = palette->GetSurfaceContainer();
+  QString bg_hex = utils::ColorPaletteWrapper::Argb2Hex(bg_color,
+    true);
+
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      *[class='nav_style'] {
+        min-width: 96px;
+        max-width: 96px;
+        background: %t1%;
+      })"""), QList<QString>{bg_hex});
+}
+
+static QString GetAppBarStyle(
+    const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+  material_color_utilities::Argb bg_color = palette->GetSurfaceContainer();
+  QString bg_hex = utils::ColorPaletteWrapper::Argb2Hex(bg_color,
+    true);
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      QWidget[class='app_bar'] {
+        min-height: 64px;
+        max-height: 64px;
+        background: %t1%;
+        border: none;
+        margin: 0px;
+        padding: 0px;
+      })"""), QList<QString>{bg_hex});
+}
+
+static QString GetAppBarIconBtnStyle(
+    const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+  material_color_utilities::Argb border_color = palette->GetSurfaceContainer();
+  QString border_hex = utils::ColorPaletteWrapper::Argb2Hex(border_color,
+    true);
+  material_color_utilities::Argb state_layer_color = palette->GetOnSurface();
+  QString state_layer_hex_raw = utils::ColorPaletteWrapper::Argb2Hex(
+    state_layer_color, true);
+  QString state_layer_hex_hover = utils::Colors::ApplyOpacityToHexColor(
+    state_layer_hex_raw, 0.08);
+  QString state_layer_hex_pressed = utils::Colors::ApplyOpacityToHexColor(
+    state_layer_hex_raw, 0.1);
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      QPushButton[class='app_bar_icon_btn'] {
+        color: %t1%;
+        background: transparent;
+        height: 48px;
+        width: 48px;
+        border: 0px solid %t2%;
+        border-radius: 24px;
+        font-size: 24px;
+        outline: none;
+      }
+        
+      QPushButton[class='app_bar_icon_btn']:hover {
+        background: %t3%;
+      }
+        
+      QPushButton[class='app_bar_icon_btn']:pressed {
+        background: %t4%;
+      })"""), QList<QString>{state_layer_hex_raw, border_hex,
+                             state_layer_hex_hover, state_layer_hex_pressed});
+}
+
+static QString GetAppBarSearchBarStyle(
+    const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+  material_color_utilities::Argb text_color = palette->GetOnSurfaceVariant();
+  QString text_hex = utils::ColorPaletteWrapper::Argb2Hex(text_color, true);
+  material_color_utilities::Argb bg_color = palette
+    ->GetSurfaceContainerLowest();
+  QString bg_hex = utils::ColorPaletteWrapper::Argb2Hex(bg_color, true);
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      QLineEdit[class='app_bar_search_bar'] {
+        color: %t1%;
+        background: %t2%;
+        border: 0px solid %t2%;
+        border-radius: 28px;
+        height: 56px;
+        padding-left: 28px;
+        padding-right: 28px;
+        font-size: 16px;
+        })"""), QList<QString>{text_hex, bg_hex});
+}
+
 static StyleTuple GetThemeMap(const SchemeTuple& conf) {
   return {
     GetAppBackground(conf.light)
       + GetTitleBarStyle(conf.light)
       + GetWindowTitleStyle(conf.light)
       + GetTitleBarActionBtnStyle(conf.light)
-      + GetTitleBarCloseStyle(conf.light),
+      + GetTitleBarCloseStyle(conf.light)
+      + GetNavRailStyle(conf.light)
+      + GetAppBarStyle(conf.light)
+      + GetAppBarIconBtnStyle(conf.light)
+      + GetAppBarSearchBarStyle(conf.light),
     GetAppBackground(conf.dark)
       + GetTitleBarStyle(conf.dark)
       + GetWindowTitleStyle(conf.dark)
       + GetTitleBarActionBtnStyle(conf.dark)
       + GetTitleBarCloseStyle(conf.dark)
+      + GetNavRailStyle(conf.dark)
+      + GetAppBarStyle(conf.dark)
+      + GetAppBarIconBtnStyle(conf.dark)
+      + GetAppBarSearchBarStyle(conf.dark)
   };
 }
 
