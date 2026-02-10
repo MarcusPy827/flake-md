@@ -90,7 +90,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   minimize_window_btn_->setText("minimize");
   minimize_window_btn_->setFont(
     loader::FontLoader::GetRoundedMaterialSymbolFont());
-  QObject::connect(minimize_window_btn_, &QPushButton::pressed, this,
+  QObject::connect(minimize_window_btn_, &QPushButton::clicked, this,
     &MainWindow::MinimizeWindow);
   agent->setSystemButton(QWK::WindowAgentBase::Minimize, minimize_window_btn_);
   title_bar_layout->addWidget(minimize_window_btn_);
@@ -102,7 +102,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   maximize_window_btn_->setText("keyboard_arrow_up");
   maximize_window_btn_->setFont(
     loader::FontLoader::GetRoundedMaterialSymbolFont());
-  QObject::connect(maximize_window_btn_, &QPushButton::pressed, this,
+  QObject::connect(maximize_window_btn_, &QPushButton::clicked, this,
     &MainWindow::ToggleMaximize);
   agent->setSystemButton(QWK::WindowAgentBase::Maximize, maximize_window_btn_);
   title_bar_layout->addWidget(maximize_window_btn_);
@@ -114,7 +114,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   close_window_btn_->setText("close");
   close_window_btn_->setFont(
     loader::FontLoader::GetRoundedMaterialSymbolFont());
-  QObject::connect(close_window_btn_, &QPushButton::pressed, this,
+  QObject::connect(close_window_btn_, &QPushButton::clicked, this,
     &MainWindow::CloseWindow);
   agent->setSystemButton(QWK::WindowAgentBase::Close, close_window_btn_);
   title_bar_layout->addWidget(close_window_btn_);
