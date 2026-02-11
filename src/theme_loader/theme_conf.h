@@ -266,9 +266,9 @@ static QString GetNavRailStyle(
 
   return utils::Strings::TemplateCat(
     QStringLiteral(R"""(
-      *[class='nav_style'] {
-        min-width: 96px;
-        max-width: 96px;
+      *[class='nav_rail'] {
+        min-width: 80px;
+        max-width: 80px;
         background: %t1%;
       })"""), QList<QString>{bg_hex});
 }
@@ -343,7 +343,75 @@ static QString GetAppBarSearchBarStyle(
         padding-left: 24px;
         padding-right: 24px;
         font-size: 16px;
-        })"""), QList<QString>{text_hex, bg_hex});
+      })"""), QList<QString>{text_hex, bg_hex});
+}
+
+static QString GetFabStyle(
+    const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+  material_color_utilities::Argb text_color = palette->GetOnPrimaryContainer();
+  QString text_hex = utils::ColorPaletteWrapper::Argb2Hex(text_color, true);
+  material_color_utilities::Argb bg_color = palette
+    ->GetPrimaryContainer();
+  QString bg_hex = utils::ColorPaletteWrapper::Argb2Hex(bg_color, true);
+  material_color_utilities::Argb state_layer_color = palette
+    ->GetOnSurfaceVariant();
+  QString state_layer_hex_raw = utils::ColorPaletteWrapper::Argb2Hex(
+    state_layer_color, true);
+  QString state_layer_hex_hover = utils::Colors::ApplyOpacityToHexColor(
+    state_layer_hex_raw, 0.08);
+  QString state_layer_hex_pressed = utils::Colors::ApplyOpacityToHexColor(
+    state_layer_hex_raw, 0.1);
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      QPushButton[class='fab'] {
+        min-width: 48px;
+        max-width: 48px;
+        min-height: 48px;
+        max-height: 48px;
+        color: %t1%;
+        background: %t2%;
+        border: 0px solid %t2%;
+        border-radius: 16px;
+        font-size: 24px;
+        outline: none;
+      }
+        
+      QPushButton[class='fab']:hover {
+        min-width: 48px;
+        max-width: 48px;
+        min-height: 48px;
+        max-height: 48px;
+        color: %t1%;
+        background: %t3%;
+        border: 0px solid %t3%;
+        border-radius: 16px;
+        font-size: 24px;
+        outline: none;
+      }
+        
+      QPushButton[class='fab']:pressed {
+        min-width: 48px;
+        max-width: 48px;
+        min-height: 48px;
+        max-height: 48px;
+        color: %t1%;
+        background: %t4%;
+        border: 0px solid %t4%;
+        border-radius: 16px;
+        font-size: 24px;
+        outline: none;
+      })"""), QList<QString>{text_hex, bg_hex, state_layer_hex_hover,
+                             state_layer_hex_pressed});
+}
+
+static QString GetSideBarStyle(
+    const std::unique_ptr<material_color_utilities::DynamicScheme>& palette) {
+  return utils::Strings::TemplateCat(
+    QStringLiteral(R"""(
+      QWidget[class='side_bar'] {
+        min-width: 180px;
+        max-width: 180px;
+      })"""), QList<QString>{});
 }
 
 static StyleTuple GetThemeMap(const SchemeTuple& conf) {
@@ -357,7 +425,9 @@ static StyleTuple GetThemeMap(const SchemeTuple& conf) {
       + GetNavRailStyle(conf.light)
       + GetAppBarStyle(conf.light)
       + GetAppBarIconBtnStyle(conf.light)
-      + GetAppBarSearchBarStyle(conf.light),
+      + GetAppBarSearchBarStyle(conf.light)
+      + GetFabStyle(conf.light)
+      + GetSideBarStyle(conf.light),
     GetAppBackground(conf.dark)
       + GetTitleBarStyle(conf.dark)
       + GetWindowTitleStyle(conf.dark)
@@ -368,6 +438,8 @@ static StyleTuple GetThemeMap(const SchemeTuple& conf) {
       + GetAppBarStyle(conf.dark)
       + GetAppBarIconBtnStyle(conf.dark)
       + GetAppBarSearchBarStyle(conf.dark)
+      + GetFabStyle(conf.dark)
+      + GetSideBarStyle(conf.dark)
   };
 }
 

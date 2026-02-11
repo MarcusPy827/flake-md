@@ -141,7 +141,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   base_layout->addWidget(app_bar);
 
   QHBoxLayout * app_bar_layout = new QHBoxLayout();
-  app_bar_layout->setContentsMargins(8, 0, 8, 0);
+  app_bar_layout->setContentsMargins(16, 0, 8, 0);
   app_bar_layout->setSpacing(0);
   app_bar_layout->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
   app_bar->setLayout(app_bar_layout);
@@ -152,9 +152,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   }
   side_bar_btn_->setText("menu_open");
   side_bar_btn_->setFont(loader::FontLoader::GetRoundedMaterialSymbolFont());
+  QObject::connect(side_bar_btn_, &QPushButton::clicked, this,
+    &MainWindow::ToggleSideBar);
   app_bar_layout->addWidget(side_bar_btn_);
 
-  QSpacerItem * leading_icon_btn_padding = new QSpacerItem(4, 48,
+  QSpacerItem * leading_icon_btn_padding = new QSpacerItem(16, 48,
       QSizePolicy::Fixed, QSizePolicy::Fixed);
   app_bar_layout->addSpacerItem(leading_icon_btn_padding);
 
@@ -209,6 +211,40 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   navigation_rail->setProperty("class", "nav_rail");
   navigation_rail->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
   window_content_layout->addWidget(navigation_rail);
+
+  QVBoxLayout * navigation_rail_layout = new QVBoxLayout();
+  navigation_rail_layout->setContentsMargins(0, 16, 0, 16);
+  navigation_rail_layout->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
+  navigation_rail_layout->setSpacing(0);
+  navigation_rail->setLayout(navigation_rail_layout);
+
+  if (add_file_ == nullptr) {
+    add_file_ = new QPushButton();
+    add_file_->setProperty("class", "fab");
+  }
+  add_file_->setText("add");
+  add_file_->setFont(loader::FontLoader::GetRoundedMaterialSymbolFont());
+  navigation_rail_layout->addWidget(add_file_);
+
+  QSpacerItem * nav_rail_spacer_top = new QSpacerItem(8, 8,
+    QSizePolicy::Fixed, QSizePolicy::Expanding);
+  navigation_rail_layout->addSpacerItem(nav_rail_spacer_top);
+
+  QSpacerItem * nav_rail_spacer_bottom = new QSpacerItem(8, 8,
+    QSizePolicy::Fixed, QSizePolicy::Expanding);
+  navigation_rail_layout->addSpacerItem(nav_rail_spacer_bottom);
+
+  if (side_bar_ == nullptr) {
+    side_bar_ = new QWidget();
+    side_bar_->setProperty("class", "side_bar");
+  }
+  window_content_layout->addWidget(side_bar_);
+
+  if (browser_ == nullptr) {
+    browser_ = new QTabWidget();
+    browser_->setProperty("class", "md_tab");
+  }
+  window_content_layout->addWidget(browser_);
 }
 
 void MainWindow::MinimizeWindow() {
@@ -271,6 +307,34 @@ void MainWindow::changeEvent(QEvent *event) {
     UpdateTitleBarIcons();
   }
   QMainWindow::changeEvent(event);
+}
+
+void MainWindow::ToggleSideBar() {
+  if (side_bar_ == nullptr) {
+    LOG(ERROR) << absl::StrCat("Could NOT toggle uninitialized side bar",
+      ", aborting...");
+    return;
+  }
+
+  bool update_menu_icon = false;
+  if (side_bar_btn_ == nullptr) {
+    LOG(ERROR) << absl::StrCat("Side bar icon button is NOT initialized, ",
+      "skipping updating icons..");
+  } else {
+    update_menu_icon = true;
+  }
+
+  if (side_bar_->isVisible()) {
+    side_bar_->setVisible(false);
+    if (update_menu_icon) {
+      side_bar_btn_->setText("menu");
+    }
+  } else {
+    side_bar_->setVisible(true);
+    if (update_menu_icon) {
+      side_bar_btn_->setText("menu_open");
+    }
+  }
 }
 
 }  // namespace frontend

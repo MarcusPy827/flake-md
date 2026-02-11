@@ -19,6 +19,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QLineEdit>
+#include <QTabWidget>
 
 #include "src/theme_loader/theme_loader.h"
 
@@ -41,6 +42,19 @@ class MainWindow : public QMainWindow {
   QPushButton * side_bar_btn_ = nullptr;
   QLineEdit * search_bar_ = nullptr;
   QPushButton * menu_btn_ = nullptr;
+  QPushButton * add_file_ = nullptr;
+  QPushButton * workspace_btn_ = nullptr;
+  QPushButton * workspace_desc_ = nullptr;
+  QPushButton * fs_btn_ = nullptr;
+  QPushButton * fs_desc_ = nullptr;
+  QPushButton * search_btn_ = nullptr;
+  QPushButton * search_desc_ = nullptr;
+  QPushButton * history_btn_ = nullptr;
+  QPushButton * history_desc_ = nullptr;
+  QPushButton * settings_btn_ = nullptr;
+  QPushButton * settings_desc_ = nullptr;
+  QWidget * side_bar_ = nullptr;
+  QTabWidget * browser_ = nullptr;
 
   loader::ThemeLoader * theme_loader_ = nullptr;
 
@@ -49,6 +63,7 @@ class MainWindow : public QMainWindow {
   void ToggleMaximize();
   void CloseWindow();
   void UpdateTitleBarIcons();
+  void ToggleSideBar();
 
  protected:
   void changeEvent(QEvent *event) override;
